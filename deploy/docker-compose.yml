@@ -1,0 +1,23 @@
+services:
+  bailu:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: bailu
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - TZ=Asia/Shanghai
+      - DATA_DIR=/app/data
+    env_file:
+      - ../src/.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/web/login')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
